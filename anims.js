@@ -1,0 +1,141 @@
+/* Proyector de pins — animaciones. La app revisa version.txt y recarga este archivo sin parar la proyección. */
+window.PP_VERSION='1796407963';
+window.PP_DEFINE=function(h){const{PI,clamp,ease,eOut,hash,circ,rr,rgba,hx,mixc,grain}=h;return[
+{id:'bauhaus',name:'Bauhaus 1923',desc:'Del cartel Bauhaus Ausstellung: círculo azul, semicírculo blanco que gira sobre el bloque negro, cuadrados que flotan y líneas que se estiran.',
+ pal:{bg:'#efe6d6',ink:'#151515',c:['#d8432c','#eeb522','#1f3f8f','#9b948c']},txt:{},
+ draw(c,W,H,t,p){const u=H/10*p.scale,cx=W*.56,C=p.c,X=v=>cx+v*u,Y=v=>H/2+(v-5)*u;
+  c.fillStyle=p.bg;c.fillRect(0,0,W,H);
+  c.fillStyle=C[1];c.fillRect(X(-2.4),Y(3.2+Math.sin(t*.7)*.8),u*1.4,u*2);
+  c.fillStyle=C[2];circ(c,X(1.7+Math.sin(t*.5)*.5),Y(2.4),u*1.5);
+  c.fillStyle=p.ink;c.fillRect(X(-1),Y(3.8),u*2,u*4.6);
+  c.fillStyle=p.bg;c.beginPath();c.arc(X(.6),Y(5.6),u*1.3,t*.6,t*.6+PI);c.closePath();c.fill();
+  c.fillStyle=C[0];c.fillRect(X(1.2),Y(5.4+Math.sin(t*.9+1)*.5),u*1.9,u*2);
+  c.fillStyle=C[3];c.fillRect(X(-1.9+Math.sin(t*.6+2)*.4),Y(7.6),u*1.5,u*1.4);
+  c.fillStyle=C[0];circ(c,X(-3.4+Math.cos(t*.8)*.6),Y(7),u*1.1);
+  c.strokeStyle=p.ink;c.lineWidth=Math.max(1,u*.07);c.beginPath();
+  for(let i=0;i<3;i++){const y=Y(6.2+i*.3);c.moveTo(X(-4.6),y);c.lineTo(X(-4.6)+u*3.4*(.55+.45*Math.sin(t*1.2+i*.6)),y)}
+  c.moveTo(X(.1),Y(.8));c.lineTo(X(.1),Y(9.2));c.moveTo(X(-1),Y(8.6));c.lineTo(X(3.3),Y(8.6));c.stroke();
+  c.fillStyle=p.ink;c.fillRect(X(.3),Y(7.9),u*.7,u*.7);}},
+{id:'trails',name:'Píldoras con estela',desc:'Del cartel de cápsulas a 45°: cabeza sólida, cola que se funde con el fondo y grano de impresión. La retícula avanza en diagonal sin fin.',
+ pal:{bg:'#f3ece8',ink:'#222222',c:['#f7a3d3','#0a72d8','#f42a0a','#f6a80c']},txt:{},
+ draw(c,W,H,t,p){c.fillStyle=p.bg;c.fillRect(0,0,W,H);
+  const cols=[p.c[0],p.c[1],p.c[2],p.ink,p.c[3]],S=H*.26*p.scale,T=S*.71,L=S*2,v=S*.32,sx=t*v,sy=-t*v,m=L+S;
+  const i0=Math.floor((-m-sx)/S),i1=Math.ceil((W+m-sx)/S),j0=Math.floor((-m-sy)/S),j1=Math.ceil((H+m-sy)/S);
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=i*S+sx,y=j*S+sy;if(x<-T||y>H+L||y<-T||x>W+L)continue;
+   const col=cols[(((i*2+j*3)%5)+5)%5],len=L*(.88+.12*Math.sin(t*.9+i*1.7+j*2.3));
+   c.save();c.translate(x,y);c.rotate(-PI/4);const g=c.createLinearGradient(-len,0,0,0);
+   g.addColorStop(0,rgba(col,0));g.addColorStop(.5,rgba(col,.3));g.addColorStop(.84,rgba(col,.95));g.addColorStop(1,col);c.fillStyle=g;
+   rr(c,-len,-T/2,len+T/2,T,[0,T/2,T/2,0]);c.fill();c.restore()}
+  grain(c,W,H,.09);}},
+{id:'iso',name:'Cubos isométricos',desc:'Del pin de rombos negros y verdes: una retícula isométrica cuyas caras se giran y cambian de color en olas, armando y desarmando cubos.',
+ pal:{bg:'#ffffff',ink:'#000000',c:['#4e6a30','#4e6a30','#000000','#4e6a30']},txt:{},
+ draw(c,W,H,t,p){c.fillStyle=p.bg;c.fillRect(0,0,W,H);
+  const a=H*.15*p.scale,w=a*Math.sqrt(3),rows=Math.ceil(H/(1.5*a))+2,cols=Math.ceil(W/w)+2;
+  const F=[[[0,-a],[w/2,-a/2],[0,0],[-w/2,-a/2]],[[-w/2,-a/2],[0,0],[0,a],[-w/2,a/2]],[[0,0],[w/2,-a/2],[w/2,a/2],[0,a]]];
+  const pick=r=>r<.42?null:r<.74?p.ink:r<.88?p.c[0]:p.c[1];
+  for(let j=-1;j<rows;j++)for(let i=-1;i<cols;i++){const cx=i*w+(((j%2)+2)%2)*w/2,cy=j*1.5*a;
+   for(let f=0;f<3;f++){const id=i*31+j*57+f*13,ph=t*.32+hash(id)*.6-cx/W*.9,n=Math.floor(ph),k=ph-n;
+    const nw=pick(hash(id+n*101)),od=pick(hash(id+(n-1)*101));let col=nw,sc=1;
+    if(k<.3){const q=k/.3;if(q<.5){col=od;sc=1-ease(q*2)}else sc=ease((q-.5)*2)}
+    if(!col||sc<=.01)continue;const P=F[f],mx=(P[0][0]+P[2][0])/2,my=(P[0][1]+P[2][1])/2;
+    c.fillStyle=col;c.beginPath();P.forEach(([px,py],q)=>{const X=cx+mx+(px-mx)*sc,Y=cy+my+(py-my)*sc;q?c.lineTo(X,Y):c.moveTo(X,Y)});c.closePath();c.fill()}}}},
+{id:'ribbon',name:'Cinta en espiral',desc:'De «Colourful paths ahead»: un tubo grueso enrollado en espiral, con bandas de color que se funden y fluyen a lo largo de la cinta mientras gira. Ocupa todo el ancho y se concentra arriba.',
+ pal:{bg:'#ddd5cf',ink:'#5c0024',c:['#f3501e','#e8cfa6','#b4aaea','#e8004f']},txt:{},
+ draw(c,W,H,t,p){c.fillStyle=p.bg;c.fillRect(0,0,W,H);
+  const cols=[p.c[0],p.ink,p.c[1],p.c[2],p.c[3],p.c[1]].map(hx),nc=cols.length,R=H*.34*p.scale,r=H*.1*p.scale,N=1500,ph=1.05,cp=Math.cos(ph),sp=Math.sin(ph),D=H*6,pts=[];
+  for(let i=0;i<N;i++){const u=i/(N-1),th=u*4.6*2*PI+t*.5,x=((u-.5)*W*1.3+Math.sin(t*.3+u*3)*W*.03)/cp,rr_=R*(.78+.22*Math.sin(u*2*PI+t*.4));
+   const y3=Math.cos(th)*rr_,z3=Math.sin(th)*rr_,X=x*cp+z3*sp,Z=-x*sp+z3*cp,f=1/(1+Z/D);
+   let k=((u*7+t*.18)%nc+nc)%nc;const a=Math.floor(k),q=k-a,s2=q*q*(3-2*q),A=cols[a],B=cols[(a+1)%nc];
+   pts.push([W/2+X*f,H*.43+y3*f,Z,r*f,`rgb(${A.map((v,j)=>Math.round(v+(B[j]-v)*s2))})`])}
+  pts.sort((m,n)=>n[2]-m[2]);for(const q of pts){c.fillStyle=q[4];circ(c,q[0],q[1],q[3])}
+  grain(c,W,H,.05);}},
+{id:'funnel',name:'Embudo de franjas',desc:'Del pin de franjas que se doblan hacia dentro: franjas radiales que se tuercen alrededor de un centro alto, como mirar dentro de un embudo que gira.',
+ pal:{bg:'#cbbab2',ink:'#300016',c:['#ff7a6e','#8b4300','#f59cf0','#ff4500']},txt:{},
+ draw(c,W,H,t,p){c.fillStyle=p.bg;c.fillRect(0,0,W,H);
+  const cols=[p.c[0],p.c[1],p.c[2],p.ink,p.c[3],p.c[1]],n=Math.max(12,Math.round(34/p.scale)),cx=W/2+Math.sin(t*.2)*W*.05,cy=H*.34,Rm=Math.hypot(W,H),St=64,r0=H*.3,tw=Math.sin(t*.35)*1.5+.6;
+  const ang=(i,r)=>i/n*2*PI+t*.06+tw/(1+(r/r0)**4);
+  for(let i=0;i<n;i++){const col=cols[i%cols.length],g=c.createRadialGradient(cx,cy,0,cx,cy,Rm*.6);
+   g.addColorStop(0,col);g.addColorStop(.35,cols[(i+2)%cols.length]);g.addColorStop(.55,col);g.addColorStop(1,col);c.fillStyle=g;c.beginPath();
+   for(let k=0;k<=St;k++){const r=((k/St)**1.6)*Rm,a=ang(i,r);const X=cx+Math.cos(a)*r,Y=cy+Math.sin(a)*r;k?c.lineTo(X,Y):c.moveTo(X,Y)}
+   for(let k=St;k>=0;k--){const r=((k/St)**1.6)*Rm,a=ang(i+1,r);c.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}
+   c.closePath();c.fill()}
+  grain(c,W,H,.05);}},
+{id:'columns',name:'Columnas isométricas',desc:'Del pin de bloques isométricos rosa, azul, naranja y amarillo: columnas que suben y bajan en olas, con sombras de grano y estrellas de líneas que giran. Abajo en el centro las columnas se quedan bajas.',
+ pal:{bg:'#efece4',ink:'#111111',c:['#f29bd9','#f0522a','#1a6af0','#f2d43c']},txt:{},
+ draw(c,W,H,t,p){c.fillStyle=p.bg;c.fillRect(0,0,W,H);
+  const a=H*.1*p.scale,c3=a*.866,ox=W/2,oy=H*.18,n=Math.ceil(Math.max(W/c3,H/a))+2,s=.84;
+  const P=(x,y,z)=>[ox+(x-y)*c3,oy+(x+y)*a*.5-z];
+  const poly=(pts,fill)=>{c.fillStyle=fill;c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.fill()};
+  for(let d=-n;d<=2*n;d++)for(let gx=-n;gx<=2*n;gx++){const gy=d-gx;if(gy<-n||gy>2*n)continue;
+   if(hash(gx*13+gy*71)>.42)continue;const base=P(gx+.5,gy+.5,0);if(base[0]<-a*2||base[0]>W+a*2||base[1]<-a||base[1]>H+a*6)continue;
+   const dm=Math.hypot((base[0]-W/2)/(W*.35),(base[1]-H)/(H*.45)),mk=.25+.75*clamp(dm-.3);
+   const z=a*(.4+3.2*(.5+.5*Math.sin(t*.8+gx*.55-gy*.42)))*mk,x0=gx,x1=gx+s,y0=gy,y1=gy+s;
+   const L=[P(x0,y1,z),P(x1,y1,z),P(x1,y1,0),P(x0,y1,0)],Rf=[P(x1,y0,z),P(x1,y1,z),P(x1,y1,0),P(x1,y0,0)];
+   const side=(pts,col)=>{const g=c.createLinearGradient(0,pts[0][1],0,pts[3][1]);g.addColorStop(0,col);g.addColorStop(.5,col);g.addColorStop(1,p.ink);poly(pts,g)};
+   side(L,(gx+gy)%2?p.c[1]:p.c[2]);side(Rf,p.c[3]);poly([P(x0,y0,z),P(x1,y0,z),P(x1,y1,z),P(x0,y1,z)],p.c[0])}
+  grain(c,W,H,.13);
+  c.strokeStyle=p.ink;c.lineWidth=Math.max(1,H*.003);
+  [[.16,.2],[.86,.3]].forEach(([fx,fy],k)=>{const R=a*(1.1+.15*Math.sin(t*1.3+k)),X=W*fx,Y=H*fy;c.beginPath();
+   for(let i=0;i<28;i++){const an=i/28*2*PI+t*.25*(k?-1:1);c.moveTo(X+Math.cos(an)*R*.08,Y+Math.sin(an)*R*.08);c.lineTo(X+Math.cos(an)*R,Y+Math.sin(an)*R)}c.stroke()});}},
+{id:'stairs',name:'Escalera',desc:'De la retícula de cuadrados y triángulos negros: los triángulos giran 90° en ola diagonal y los cuadrados respiran.',
+ pal:{bg:'#f7f4ea',ink:'#111111',c:['#5b3fd8','#e53c1b','#178a5a','#f2c40c']},txt:{},
+ draw(c,W,H,t,p){c.fillStyle=p.bg;c.fillRect(0,0,W,H);
+  const rows=Math.max(3,Math.round(6/p.scale)),cell=H/rows,cols=Math.ceil(W/cell)+1,ox=(W-cols*cell)/2,h=cell/2;
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const x=ox+i*cell,y=j*cell,type=((i-j)%3+3)%3;
+   if(type===0){const ins=cell*.06*(1+Math.sin(t*1.5-(i+j)*.5));c.fillStyle=p.c[((i*3+j*5)%4+4)%4];c.fillRect(x+ins,y+ins,cell-2*ins,cell-2*ins)}
+   else if(type===1){const ph=t*.45-(i+j)*.12,a=(Math.floor(ph)+ease(clamp((ph-Math.floor(ph)-.65)/.35)))*PI/2;
+    c.save();c.translate(x+h,y+h);c.rotate(a);c.fillStyle=p.ink;c.beginPath();c.moveTo(-h,-h);c.lineTo(h,h);c.lineTo(-h,h);c.closePath();c.fill();c.restore()}}}},
+{id:'frag',name:'Fragmente',desc:'Del cartel de módulos negros redondeados: cada esquina se abre y se cierra a su ritmo y el círculo naranja salta de celda en celda.',
+ pal:{bg:'#f2f1ec',ink:'#0d0d0d',c:['#f28c0f','#e8442a','#2f7fd6','#f2c40c']},txt:{},
+ draw(c,W,H,t,p){c.fillStyle=p.bg;c.fillRect(0,0,W,H);
+  const rows=Math.max(2,Math.round(3/p.scale)),cell=H*.84/rows,gap=cell*.07,cols=Math.max(1,Math.floor(W*.9/cell)),ox=(W-cols*cell)/2,oy=(H-rows*cell)/2,m=(cell-gap)/2;
+  c.fillStyle=p.ink;
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const r=[0,1,2,3].map(k=>m*ease(clamp((.5+.5*Math.sin(t*.8+i*1.3+j*2.1+k*1.9)-.2)/.6)));
+   rr(c,ox+i*cell+gap/2,oy+j*cell+gap/2,cell-gap,cell-gap,r);c.fill()}
+  const st=Math.floor(t/2.4),f=ease(clamp((t/2.4-st)*2.5)),n=cols*rows,pa=Math.floor(hash(st-1)*n),pb=Math.floor(hash(st)*n);
+  const px=a=>ox+(a%cols)*cell+cell/2,py=a=>oy+Math.floor(a/cols)*cell+cell/2;
+  c.fillStyle=p.c[0];circ(c,px(pa)+(px(pb)-px(pa))*f,py(pa)+(py(pb)-py(pa))*f,m*.92);}},
+{id:'balance',name:'Gleichgewicht',desc:'Del pin de formas apiladas: semicírculo, rombo, círculo, píldora y triángulo se balancean sin caerse.',
+ pal:{bg:'#efedea',ink:'#0b7a3b',c:['#ef1c1c','#f2a2c8','#1640d6','#f5c000']},txt:{},
+ draw(c,W,H,t,p){c.fillStyle=p.bg;c.fillRect(0,0,W,H);const u=H/10*p.scale,C=p.c;
+  c.translate(W/2,H*.5+u*3.6);c.rotate(Math.sin(t*.7)*.06);
+  c.fillStyle=C[3];c.beginPath();c.moveTo(-u,0);c.lineTo(u,0);c.lineTo(0,-u*1.5);c.closePath();c.fill();
+  c.fillStyle=C[2];const bx=Math.sin(t*1.1)*u*.4;rr(c,bx-u*1.5,-u*2.65,u*3,u*1.1,[u*.55,u*.55,u*.55,u*.55]);c.fill();
+  c.fillStyle=C[0];circ(c,Math.sin(t*1.1+.8)*u*.5,-u*3.65,u*.95);
+  c.save();c.translate(-u*1.1+Math.sin(t*.9+1.6)*u*.4,-u*5.55);c.rotate(PI/4+Math.sin(t*.8)*.25);c.fillStyle=C[1];c.fillRect(-u*.65,-u*.65,u*1.3,u*1.3);c.restore();
+  c.save();c.translate(u*.3+Math.sin(t*.7+2.4)*u*.5,-u*6.55);c.rotate(Math.sin(t*.9)*.3);c.fillStyle=p.ink;c.beginPath();c.arc(0,0,u*1.6,PI,2*PI);c.closePath();c.fill();c.restore();}},
+{id:'halves',name:'Halbkreise',desc:'Del cartel Bauhaus de semicírculos: la columna izquierda baja y la derecha sube, así las mitades se recombinan sin parar.',
+ pal:{bg:'#ece3d6',ink:'#151515',c:['#d63b2f','#e2b13c','#2d5aa8','#151515']},txt:{},
+ draw(c,W,H,t,p){c.fillStyle=p.bg;c.fillRect(0,0,W,H);const r=H/6*.92*p.scale,step=r*2.08,x=W/2,C=p.c;
+  const col=(sh,a0,cols)=>{const k0=Math.floor((-r-sh)/step),k1=Math.ceil((H+r-sh)/step);
+   for(let k=k0;k<=k1;k++){c.fillStyle=cols[((k%3)+3)%3];c.beginPath();c.arc(x,k*step+sh,r,a0,a0+PI);c.closePath();c.fill()}};
+  col(t*r*.45,PI/2,[p.ink,C[2],C[1]]);col(-t*r*.45+step*.5,-PI/2,[C[0],C[1],C[2]]);}},
+{id:'snakes',name:'Serpentinas',desc:'Del cartel de cápsulas sobre negro: piezas en forma de U con degradados que nacen de un punto blanco en cada curva, y círculos entre ellas. Las filas se deslizan en sentidos opuestos.',
+ pal:{bg:'#1b1b1b',ink:'#ffffff',c:['#3d7fe0','#ef5a3a','#f6cf4a','#4aa889']},txt:{},
+ draw(c,W,H,t,p){c.fillStyle=p.bg;c.fillRect(0,0,W,H);
+  const T=H*.15*p.scale,g=T*.16,ph=2*T+g,cols=[p.c[0],p.c[1],p.c[2],p.c[3],'#9b5de5'],Uw=Math.max(W*.62,T*7),nU=Math.ceil(W/Uw)+2;
+  const piece=(x0,xt,x1,y,right,ca,cb)=>{const cx=xt,cy=y+T/2;c.lineWidth=T;c.lineCap='round';
+   c.beginPath();c.moveTo(x0,y);c.lineTo(xt,y);c.arc(cx,cy,T/2,-PI/2,PI/2,!right);c.lineTo(x1,y+T);
+   let g1;if(c.createConicGradient){g1=c.createConicGradient((right?PI:0)+Math.sin(t*.4)*.5,cx,cy);g1.addColorStop(0,ca);g1.addColorStop(.5,cb);g1.addColorStop(1,ca)}
+   else{g1=c.createLinearGradient(Math.min(x0,x1),0,Math.max(x0,x1),0);g1.addColorStop(0,ca);g1.addColorStop(1,cb)}
+   c.strokeStyle=g1;c.stroke();const g2=c.createRadialGradient(cx,cy,0,cx,cy,T*1.7);g2.addColorStop(0,rgba(p.ink,.95));g2.addColorStop(.4,rgba(p.ink,.3));g2.addColorStop(1,rgba(p.ink,0));c.strokeStyle=g2;c.stroke()};
+  const dot=(x,y,ca)=>{const gr=c.createLinearGradient(0,y-T/2,0,y+T/2);gr.addColorStop(0,ca);gr.addColorStop(1,rgba(p.ink,.9));c.fillStyle=gr;circ(c,x,y,T/2*(.92+.08*Math.sin(t*2+x)))};
+  for(let k=-1;k*ph<H+T;k++){const y=k*ph-T*.35,dir=k%2?1:-1,sh=t*T*.45*dir+k*Uw*.37,u0=Math.floor((-Uw-sh)/Uw);
+   for(let u=u0;u<u0+nU+1;u++){const ux=u*Uw+sh,r1=hash(k*91+u*7),r2=hash(k*91+u*7+1),r3=hash(k*91+u*7+2),Lt=Math.min(Uw*(.45+.25*r2),Uw-2.4*T),Lb=Lt*(.4+.45*r3);
+    const ci=(((k*2+u)%5)+5)%5,ca=cols[ci],cb=cols[(ci+2)%5];
+    if(r1<.5){const xt=ux+Lt;piece(ux,xt,xt-Lb,y,true,ca,cb);dot(xt+T+g,y,cols[(ci+3)%5])}
+    else{const xt=ux;piece(ux+Lt,xt,xt+Lb,y,false,ca,cb);dot(ux+Lt+T+g,y,cols[(ci+3)%5])}}}}},
+{id:'waves',name:'Cintas onduladas',desc:'De «wavey textures»: cintas de papel de pie que siguen curvas onduladas, con luz y sombra según cada pliegue. Las ondas viajan de lado a lado.',
+ pal:{bg:'#eeeee6',ink:'#1d1f4f',c:['#4a6cf0','#8cc157','#ef8fc0','#3f7f2f']},txt:{},
+ draw(c,W,H,t,p){c.fillStyle=p.bg;c.fillRect(0,0,W,H);
+  const n=6,hg=H*.24*p.scale,A=H*.17*p.scale,N=150;
+  for(let r=0;r<n;r++){const col=p.c[r%4],dk=mixc(col,p.ink,.6),hi=mixc(col,'#ffffff',.25),by=H*(-.12+r*.19),k1=(1.3+r*.25)*2*PI/W,ph1=t*.45*(r%2?1:-1)+r*1.7,k2=k1*2.3,ph2=t*.3+r;
+   const yp=x=>(A*Math.sin(k1*x+ph1)+A*.35*Math.sin(k2*x+ph2))*.6;
+   const x0=-W*.02,x1=W*1.02,gr=c.createLinearGradient(x0,0,x1,0);
+   for(let i=0;i<=48;i++){const x=x0+(x1-x0)*i/48,m=(yp(x+2)-yp(x-2))/4,l=.25+.75*(.5+.5*Math.tanh(m*1.6));gr.addColorStop(i/48,mixc(dk,col,l))}
+   c.fillStyle=gr;c.beginPath();for(let i=0;i<=N;i++){const x=x0+(x1-x0)*i/N,y=by+yp(x);i?c.lineTo(x,y):c.moveTo(x,y)}
+   for(let i=N;i>=0;i--){const x=x0+(x1-x0)*i/N;c.lineTo(x,by+yp(x)+hg)}c.closePath();c.fill();
+   const sh=c.createLinearGradient(0,by-A*.6,0,by+A*.6+hg);sh.addColorStop(0,rgba(p.ink,0));sh.addColorStop(1,rgba(p.ink,.28));c.fillStyle=sh;c.fill();
+   c.strokeStyle=hi;c.lineWidth=Math.max(1,H*.003);c.beginPath();for(let i=0;i<=N;i++){const x=i/N*W*1.04-W*.02,y=by+yp(x);i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+  grain(c,W,H,.06);}}
+];};
