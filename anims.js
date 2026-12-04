@@ -1,5 +1,5 @@
 /* Proyector de pins — animaciones. La app revisa version.txt y recarga este archivo sin parar la proyección. */
-window.PP_VERSION='1796407963';
+window.PP_VERSION='1796408548';
 window.PP_DEFINE=function(h){const{PI,clamp,ease,eOut,hash,circ,rr,rgba,hx,mixc,grain}=h;return[
 {id:'bauhaus',name:'Bauhaus 1923',desc:'Del cartel Bauhaus Ausstellung: círculo azul, semicírculo blanco que gira sobre el bloque negro, cuadrados que flotan y líneas que se estiran.',
  pal:{bg:'#efe6d6',ink:'#151515',c:['#d8432c','#eeb522','#1f3f8f','#9b948c']},txt:{},
@@ -137,5 +137,30 @@ window.PP_DEFINE=function(h){const{PI,clamp,ease,eOut,hash,circ,rr,rgba,hx,mixc,
    for(let i=N;i>=0;i--){const x=x0+(x1-x0)*i/N;c.lineTo(x,by+yp(x)+hg)}c.closePath();c.fill();
    const sh=c.createLinearGradient(0,by-A*.6,0,by+A*.6+hg);sh.addColorStop(0,rgba(p.ink,0));sh.addColorStop(1,rgba(p.ink,.28));c.fillStyle=sh;c.fill();
    c.strokeStyle=hi;c.lineWidth=Math.max(1,H*.003);c.beginPath();for(let i=0;i<=N;i++){const x=i/N*W*1.04-W*.02,y=by+yp(x);i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
-  grain(c,W,H,.06);}}
+  grain(c,W,H,.06);}},
+{id:'blocks',name:'Bloques de colores',desc:'De la arquitectura de volúmenes rosa, terracota, amarillo y verde vistos desde abajo: los bloques suben y bajan despacio, las ventanas hundidas proyectan su sombra y la luz cambia sobre las caras.',
+ pal:{bg:'#b0ae8c',ink:'#e2564a',c:['#f6d9d0','#b06c52','#e4c33f','#3f6e45']},txt:{},
+ draw(c,W,H,t,p){const mh=(a,b,q)=>{const A=hx(a),B=hx(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*q).toString(16).padStart(2,'0')).join('')};c.fillStyle=p.bg;c.fillRect(0,0,W,H);const k=.577,s=p.scale,C=p.c,dark=x=>mh(x,'#000000',.22),olive=mh(p.bg,'#000000',.25),sky2=mh('#98c1cc',p.bg,.2),blue=mh('#2e4b9c',C[0],.05);
+  const poly=(pts,col)=>{c.fillStyle=col;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()};
+  const B=[{x:.9,y:.22,l:.22,r:.42,L:C[1],R:C[0]},{x:.38,y:.06,l:.58,r:.62,L:C[0],R:C[1],wl:[.32,.82,.2,.27,p.ink],wr:[.28,.4,.52,1.2,olive]},
+   {x:.66,y:.36,l:.15,r:.36,L:C[2],R:mh(C[0],C[1],.35),wr:[.2,.45,.12,.58,sky2]},{x:.1,y:.52,l:.3,r:.26,L:mh(C[0],'#ffffff',.2),R:blue},{x:.58,y:.7,l:.62,r:.33,L:C[0],R:C[3]}];
+  B.forEach((b,i)=>{const cx=W*b.x+Math.sin(t*.12+i)*W*.012,ty=H*(b.y+.05*Math.sin(t*.35+i*1.3)),wl=H*b.l*s,wr=H*b.r*s,lt=.5+.5*Math.sin(t*.25+i*.4);
+   poly([[cx,ty],[cx-wl,ty+wl*k],[cx-wl,H+20],[cx,H+20]],mh(b.L,dark(b.L),.15*lt));
+   poly([[cx,ty],[cx+wr,ty+wr*k],[cx+wr,H+20],[cx,H+20]],mh(b.R,dark(b.R),.35-.25*lt));
+   const win=(w,side)=>{if(!w)return;const[u1,u2,v1,v2,col]=w,sw=side<0?wl:wr,P=(u,v)=>[cx+side*u*sw,ty+u*sw*k+v*H*s];
+    poly([P(u1,v1),P(u2,v1),P(u2,v2),P(u1,v2)],col);const d=.02;poly([P(u1,v1),P(u2,v1),P(u2,v1+d),P(u1+.03,v1+d)],dark(col));
+    poly([P(u1,v1),P(u1+.03,v1+d),P(u1+.03,v2),P(u1,v2)],dark(dark(col)))};
+   win(b.wl,-1);win(b.wr,1)});
+  grain(c,W,H,.08);}},
+{id:'patio',name:'Patio de sol',desc:'De la arquitectura de planos lisos con cielo azul: el sol se mueve, la sombra barre el muro coral y el suelo, y la torre pasa de luz a sombra. Las capas se desplazan un poco, como un travelling lento.',
+ pal:{bg:'#3d7fd8',ink:'#3b2427',c:['#e07873','#8f8585','#fbfaf6','#a88270']},txt:{},
+ draw(c,W,H,t,p){const mh=(a,b,q)=>{const A=hx(a),B=hx(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*q).toString(16).padStart(2,'0')).join('')};c.fillStyle=p.bg;c.fillRect(0,0,W,H);const C=p.c,sun=Math.sin(t*.18),sh=mh(C[2],'#000000',.5),dk=mh(p.ink,'#000000',.1);
+  const poly=(pts,col,dx)=>{c.fillStyle=col;c.beginPath();pts.forEach(([x,y],i)=>{const X=(x+dx)*W,Y=y*H;i?c.lineTo(X,Y):c.moveTo(X,Y)});c.closePath();c.fill()};
+  const px=Math.sin(t*.1)*.02;
+  poly([[.35,.16],[.43,.1],[.43,.47],[.35,.5]],mh(C[2],sh,clamp(.5-sun*.6)),px*.4);poly([[.43,.1],[.56,.18],[.56,.42],[.43,.47]],mh(sh,C[2],clamp(.5+sun*.6)*.7),px*.4);
+  poly([[.33,.5],[1.1,.12],[1.1,1.1],[.33,1.1]],C[0],px*.7);
+  const sx=.86+sun*.28;poly([[.62,.54],[sx,.89],[.62,.89]],mh(p.ink,C[0],.12),px);
+  poly([[-.1,.47],[.62,.54],[.62,.89],[-.1,.9]],C[1],px);
+  poly([[-.1,.885],[1.1,.885],[1.1,1.1],[-.1,1.1]],dk,px*1.2);
+  const tx=.42-sun*.12;poly([[tx,1.02],[1.1,.92],[1.1,1.02]],C[3],px*1.2);}}
 ];};
