@@ -71,7 +71,7 @@ button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible{
 </style>
 <section class="band">
   <div class="row">
-    <div><h2>Animaciones</h2><p>Seis pins de tu tablero reconstruidos como animaciones en bucle, sin texto. Toca una para verla sola y ajustarla.</p></div>
+    <div><h2>Animaciones</h2><p>Pins de tu tablero reconstruidos como animaciones en bucle, sin texto. Toca una para verla sola y ajustarla.</p></div>
     <div class="cards" id="cards"></div>
   </div>
 </section>
@@ -220,6 +220,11 @@ const circ=(c,x,y,r)=>{c.beginPath();c.arc(x,y,Math.max(0,r),0,2*PI);c.fill()};
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r[0],y);c.arcTo(x+w,y,x+w,y+h,r[1]);c.arcTo(x+w,y+h,x,y+h,r[2]);c.arcTo(x,y+h,x,y,r[3]);c.arcTo(x,y,x+w,y,r[0]);c.closePath()}
 
 /* ---------- animations from the board ---------- */
+function rgba(h,a){const m=/^#?([0-9a-f]{6})$/i.exec(h);if(!m)return h;const n=parseInt(m[1],16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+let NZ=null;function grain(c,W,H,al){if(!NZ){NZ=document.createElement('canvas');NZ.width=NZ.height=160;const x=NZ.getContext('2d'),d=x.createImageData(160,160);
+  for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0)}
+  c.save();c.globalAlpha*=al;c.globalCompositeOperation='multiply';const pt=c.createPattern(NZ,'repeat');c.translate(Math.random()*160,Math.random()*160);c.fillStyle=pt;c.fillRect(-160,-160,W+320,H+320);c.restore()}
+
 const ANIMS=[
 {id:'bauhaus',name:'Bauhaus 1923',desc:'Del cartel Bauhaus Ausstellung: círculo azul, semicírculo blanco que gira sobre el bloque negro, cuadrados que flotan y líneas que se estiran.',
  pal:{bg:'#efe6d6',ink:'#151515',c:['#d8432c','#eeb522','#1f3f8f','#9b948c']},txt:{},
@@ -236,14 +241,29 @@ const ANIMS=[
   for(let i=0;i<3;i++){const y=Y(6.2+i*.3);c.moveTo(X(-4.6),y);c.lineTo(X(-4.6)+u*3.4*(.55+.45*Math.sin(t*1.2+i*.6)),y)}
   c.moveTo(X(.1),Y(.8));c.lineTo(X(.1),Y(9.2));c.moveTo(X(-1),Y(8.6));c.lineTo(X(3.3),Y(8.6));c.stroke();
   c.fillStyle=p.ink;c.fillRect(X(.3),Y(7.9),u*.7,u*.7);}},
-{id:'pills',name:'Píldoras diagonales',desc:'De las cápsulas a 45° con degradado: cada carril se desliza en sentido contrario al vecino, sin fin.',
- pal:{bg:'#efe9e6',ink:'#1d1d1d',c:['#e9a3c4','#2f7fd6','#e8442a','#1f5b33']},txt:{},
- draw(c,W,H,t,p){c.fillStyle=p.bg;c.fillRect(0,0,W,H);const C=p.c;
-  const s=H*.17*p.scale,th=s*.78,L=s*2.4,per=L+s*.35,R=Math.hypot(W,H)/2+L;
-  c.translate(W/2,H/2);c.rotate(-PI/4);const lanes=Math.ceil(R/s)+1,nK=Math.ceil(R/per)+2;
-  for(let j=-lanes;j<=lanes;j++){const dir=j%2?1:-1,sh=t*s*.9*dir+j*per*.5,k0=Math.floor(-sh/per);
-   for(let k=k0-nK;k<=k0+nK;k++){const x=k*per+sh,ci=((k+j*3)%4+4)%4,g=c.createLinearGradient(x,0,x+L,0);
-    g.addColorStop(0,C[ci]);g.addColorStop(1,C[(ci+1)%4]);c.fillStyle=g;rr(c,x,j*s-th/2,L,th,[th/2,th/2,th/2,th/2]);c.fill()}}}},
+{id:'trails',name:'Píldoras con estela',desc:'Del cartel de cápsulas a 45°: cabeza sólida, cola que se funde con el fondo y grano de impresión. La retícula avanza en diagonal sin fin.',
+ pal:{bg:'#f3ece8',ink:'#222222',c:['#f7a3d3','#0a72d8','#f42a0a','#f6a80c']},txt:{},
+ draw(c,W,H,t,p){c.fillStyle=p.bg;c.fillRect(0,0,W,H);
+  const cols=[p.c[0],p.c[1],p.c[2],p.ink,p.c[3]],S=H*.26*p.scale,T=S*.71,L=S*2,v=S*.32,sx=t*v,sy=-t*v,m=L+S;
+  const i0=Math.floor((-m-sx)/S),i1=Math.ceil((W+m-sx)/S),j0=Math.floor((-m-sy)/S),j1=Math.ceil((H+m-sy)/S);
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=i*S+sx,y=j*S+sy;if(x<-T||y>H+L||y<-T||x>W+L)continue;
+   const col=cols[(((i*2+j*3)%5)+5)%5],len=L*(.88+.12*Math.sin(t*.9+i*1.7+j*2.3));
+   c.save();c.translate(x,y);c.rotate(-PI/4);const g=c.createLinearGradient(-len,0,0,0);
+   g.addColorStop(0,rgba(col,0));g.addColorStop(.5,rgba(col,.3));g.addColorStop(.84,rgba(col,.95));g.addColorStop(1,col);c.fillStyle=g;
+   rr(c,-len,-T/2,len+T/2,T,[0,T/2,T/2,0]);c.fill();c.restore()}
+  grain(c,W,H,.09);}},
+{id:'iso',name:'Cubos isométricos',desc:'Del pin de rombos negros y verdes: una retícula isométrica cuyas caras se giran y cambian de color en olas, armando y desarmando cubos.',
+ pal:{bg:'#ffffff',ink:'#000000',c:['#4e6a30','#4e6a30','#000000','#4e6a30']},txt:{},
+ draw(c,W,H,t,p){c.fillStyle=p.bg;c.fillRect(0,0,W,H);
+  const a=H*.15*p.scale,w=a*Math.sqrt(3),rows=Math.ceil(H/(1.5*a))+2,cols=Math.ceil(W/w)+2;
+  const F=[[[0,-a],[w/2,-a/2],[0,0],[-w/2,-a/2]],[[-w/2,-a/2],[0,0],[0,a],[-w/2,a/2]],[[0,0],[w/2,-a/2],[w/2,a/2],[0,a]]];
+  const pick=r=>r<.42?null:r<.74?p.ink:r<.88?p.c[0]:p.c[1];
+  for(let j=-1;j<rows;j++)for(let i=-1;i<cols;i++){const cx=i*w+(((j%2)+2)%2)*w/2,cy=j*1.5*a;
+   for(let f=0;f<3;f++){const id=i*31+j*57+f*13,ph=t*.32+hash(id)*.6-cx/W*.9,n=Math.floor(ph),k=ph-n;
+    const nw=pick(hash(id+n*101)),od=pick(hash(id+(n-1)*101));let col=nw,sc=1;
+    if(k<.3){const q=k/.3;if(q<.5){col=od;sc=1-ease(q*2)}else sc=ease((q-.5)*2)}
+    if(!col||sc<=.01)continue;const P=F[f],mx=(P[0][0]+P[2][0])/2,my=(P[0][1]+P[2][1])/2;
+    c.fillStyle=col;c.beginPath();P.forEach(([px,py],q)=>{const X=cx+mx+(px-mx)*sc,Y=cy+my+(py-my)*sc;q?c.lineTo(X,Y):c.moveTo(X,Y)});c.closePath();c.fill()}}}},
 {id:'stairs',name:'Escalera',desc:'De la retícula de cuadrados y triángulos negros: los triángulos giran 90° en ola diagonal y los cuadrados respiran.',
  pal:{bg:'#f7f4ea',ink:'#111111',c:['#5b3fd8','#e53c1b','#178a5a','#f2c40c']},txt:{},
  draw(c,W,H,t,p){c.fillStyle=p.bg;c.fillRect(0,0,W,H);
