@@ -1,6 +1,15 @@
 /* Proyector de pins — animaciones. La app revisa version.txt y recarga este archivo sin parar la proyección. */
-window.PP_VERSION='1796408548';
-window.PP_DEFINE=function(h){const{PI,clamp,ease,eOut,hash,circ,rr,rgba,hx,mixc,grain}=h;return[
+window.PP_VERSION='1796410534';
+window.PP_DEFINE=function(h){const{PI,clamp,ease,eOut,hash,circ,rr,rgba,hx,mixc,grain}=h;const mh=(a,b,q)=>{const A=hx(a),B=hx(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*q).toString(16).padStart(2,'0')).join('')};
+const BEAT=()=>window.PP_BEAT||{p:0,n:0,on:false};
+const stp=(t,b,r)=>b.on?{n:b.n,k:ease(clamp((1-b.p)*1.4))}:{n:Math.floor(t*r),k:ease(clamp((t*r%1)*3))};
+const pg=(c,pts,col)=>{c.fillStyle=col;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()};
+const GY=.82,SKY=['#b0ae8c','#c2c4a4','#a9c6d8','#3d7fd8','#4a86d6','#7fa6d8','#e6b8a2','#de7f74','#6e5a86','#2b2e52'],GND=['#d4b598','#d4b598','#c9a98c','#a88270','#a88270','#b08a76','#9c6f60','#7a4f4a','#4a3a4a','#2a2234'];
+const SP={pink:'#f6d9d0',terra:'#b06c52',coral:'#e07873',yel:'#e4c33f',green:'#3f6e45',blue:'#2e4b9c',grey:'#8f8585',dark:'#3b2427',white:'#fbfaf6'};
+const spal=(i,cs)=>({bg:SKY[i],ink:GND[i],c:cs});
+const sky=(c,W,H,p)=>{const g=c.createLinearGradient(0,0,0,H*GY);g.addColorStop(0,mh(p.bg,'#ffffff',.14));g.addColorStop(1,p.bg);c.fillStyle=g;c.fillRect(0,0,W,H)};
+const gnd=(c,W,H,p,y)=>{c.fillStyle=p.ink;c.fillRect(0,(y||GY)*H,W,H)};
+return[
 {id:'bauhaus',name:'Bauhaus 1923',desc:'Del cartel Bauhaus Ausstellung: círculo azul, semicírculo blanco que gira sobre el bloque negro, cuadrados que flotan y líneas que se estiran.',
  pal:{bg:'#efe6d6',ink:'#151515',c:['#d8432c','#eeb522','#1f3f8f','#9b948c']},txt:{},
  draw(c,W,H,t,p){const u=H/10*p.scale,cx=W*.56,C=p.c,X=v=>cx+v*u,Y=v=>H/2+(v-5)*u;
@@ -162,5 +171,90 @@ window.PP_DEFINE=function(h){const{PI,clamp,ease,eOut,hash,circ,rr,rgba,hx,mixc,
   const sx=.86+sun*.28;poly([[.62,.54],[sx,.89],[.62,.89]],mh(p.ink,C[0],.12),px);
   poly([[-.1,.47],[.62,.54],[.62,.89],[-.1,.9]],C[1],px);
   poly([[-.1,.885],[1.1,.885],[1.1,1.1],[-.1,1.1]],dk,px*1.2);
-  const tx=.42-sun*.12;poly([[tx,1.02],[1.1,.92],[1.1,1.02]],C[3],px*1.2);}}
+  const tx=.42-sun*.12;poly([[tx,1.02],[1.1,.92],[1.1,1.02]],C[3],px*1.2);}},
+{id:'s01',name:'Serie 01 · Horizonte',desc:'Serie arquitectónica, amanecer. Una línea de volúmenes planos sobre el suelo: suben y bajan, y en cada golpe de la música saltan.',
+ pal:spal(0,[SP.pink,SP.terra,SP.yel,SP.green]),txt:{},
+ draw(c,W,H,t,p){const b=BEAT(),bp=b.p,C=p.c,g=GY*H;sky(c,W,H,p);let x=-W*.02,i=0;
+  while(x<W*1.02){const r=hash(i*17+3),w=W*(.06+.07*hash(i*5+1))*p.scale,h=H*(.12+.38*r)*(.85+.15*Math.sin(t*.5+i*.9))+bp*H*.16*(.4+.6*hash(i+9)),col=C[i%4];
+   c.fillStyle=col;c.fillRect(x,g-h,w,h);c.fillStyle=mh(col,'#000000',.22);c.fillRect(x+w*.82,g-h,w*.18,h);
+   if(r>.35){c.fillStyle=mh(col,'#000000',.35);c.fillRect(x+w*.25,g-h*.75,w*.18,h*.4*(.6+.4*Math.sin(t+i)))}
+   x+=w+W*.008;i++}
+  gnd(c,W,H,p);grain(c,W,H,.06)}},
+{id:'s02',name:'Serie 02 · Torres',desc:'Serie arquitectónica, mañana. Torres vistas desde abajo que suben y bajan con fuerza, con cada golpe empujándolas hacia arriba.',
+ pal:spal(1,[SP.pink,SP.terra,SP.yel,SP.blue]),txt:{},
+ draw(c,W,H,t,p){const b=BEAT(),bp=b.p,C=p.c,k=.577;sky(c,W,H,p);
+  [[.12,.42,.22,.18],[.93,.36,.2,.2],[.33,.12,.35,.3],[.74,.08,.3,.34],[.55,.3,.2,.28]].forEach(([x,y,l,r],i)=>{
+   const cx=W*x,ty=H*(y+.07*Math.sin(t*.45+i*1.4))-bp*H*.13*(i%2?1:.7),wl=H*l*p.scale,wr=H*r*p.scale,L=C[i%4],R=mh(C[(i+1)%4],'#000000',.18);
+   pg(c,[[cx,ty],[cx-wl,ty+wl*k],[cx-wl,H+5],[cx,H+5]],L);pg(c,[[cx,ty],[cx+wr,ty+wr*k],[cx+wr,H+5],[cx,H+5]],R);
+   const v=.15+.1*hash(i),P=(u,vv)=>[cx-u*wl,ty+u*wl*k+vv*H];pg(c,[P(.3,v),P(.75,v),P(.75,v+.06),P(.3,v+.06)],mh(L,'#000000',.3))});
+  grain(c,W,H,.07)}},
+{id:'s03',name:'Serie 03 · Escalera',desc:'Serie arquitectónica. Una escalera volada sobre un muro coral: los peldaños salen y entran, la sombra gira y en cada golpe se ilumina un peldaño.',
+ pal:spal(2,[SP.coral,SP.white,SP.yel,SP.dark]),txt:{},
+ draw(c,W,H,t,p){const b=BEAT(),bp=b.p,C=p.c,g=GY*H;sky(c,W,H,p);c.fillStyle=C[0];c.fillRect(0,H*.08,W,g-H*.08);
+  const n=12,sw=W*.065*p.scale,sh=(g-H*.15)/n,x0=W*.16,a=.9+.35*Math.sin(t*.25)+bp*.2,L=sw*1.4,dx=Math.cos(a)*L,dy=Math.sin(a)*L*.6,hi=(((b.on?b.n:Math.floor(t*2))%n)+n)%n;
+  const ext=i=>.6+.4*Math.sin(t*.9-i*.5);
+  for(let i=0;i<n;i++){const x=x0+i*sw,y=g-(i+1)*sh,e=ext(i);pg(c,[[x,y],[x+sw*e,y],[x+sw*e+dx,y+sh*.45+dy],[x+dx,y+sh*.45+dy]],mh(C[0],C[3],.35))}
+  for(let i=0;i<n;i++){const x=x0+i*sw,y=g-(i+1)*sh,e=ext(i),on=i===hi?Math.max(bp,b.on?0:.8):0;c.fillStyle=mh(C[1],C[2],on);c.fillRect(x,y,sw*e,sh*.45);c.fillStyle=mh(C[1],'#000000',.15);c.fillRect(x,y+sh*.38,sw*e,sh*.07)}
+  c.fillStyle=mh(C[0],C[3],.5);const wh=H*.42*(1+bp*.18);c.fillRect(W*.8,g-H*.12-wh,W*.05,wh);
+  gnd(c,W,H,p);grain(c,W,H,.07)}},
+{id:'s04',name:'Serie 04 · Muros',desc:'Serie arquitectónica. Capas de muros como decorados de teatro que se deslizan; con la música avanzan un paso en cada golpe.',
+ pal:spal(3,[SP.pink,SP.terra,SP.coral,SP.green]),txt:{},
+ draw(c,W,H,t,p){const b=BEAT(),C=p.c,s=stp(t,b,.5),g=GY*H;sky(c,W,H,p);
+  for(let L=0;L<5;L++){const col=mh(C[L%4],p.bg,.5*(1-L/4)),hgt=H*(.62-.1*L)*p.scale,seg=W*(.22+.08*hash(L)),gap=W*(.05+.04*hash(L+7)),per=seg+gap,dir=L%2?1:-1,off=(t*W*.01*(1+L*.4)+(s.n+s.k)*per*.35)*dir;
+   const k0=Math.floor((-per-off)/per);for(let k=k0;k*per+off<W+per;k++){const x=k*per+off,hh=hgt*(.7+.3*hash(k*3+L*11));c.fillStyle=col;c.fillRect(x,g-hh,seg,hh);c.fillStyle=mh(col,'#000000',.2);c.fillRect(x,g-hh,seg,H*.012)}}
+  gnd(c,W,H,p);grain(c,W,H,.06)}},
+{id:'s05',name:'Serie 05 · Celosía',desc:'Serie arquitectónica, mediodía. Un patio con la sombra de una pérgola sobre el muro rosa: el sol se mueve y en cada golpe la sombra se inclina y el cubo amarillo late.',
+ pal:spal(4,[SP.pink,SP.white,SP.yel,SP.terra]),txt:{},
+ draw(c,W,H,t,p){const b=BEAT(),bp=b.p,C=p.c,g=GY*H,top=H*.28;sky(c,W,H,p);c.fillStyle=C[0];c.fillRect(0,top,W,g-top);
+  c.fillStyle=C[1];c.fillRect(W*.12,H*.06,W*.1,top-H*.06+2);c.fillStyle=mh(C[1],'#000000',.3);c.fillRect(W*.22,H*.06,W*.04,top-H*.06+2);
+  const a=.55+.25*Math.sin(t*.2)+bp*.22,bw=W*.035*p.scale,gp=W*.075*p.scale,sk=Math.tan(a)*(g-top);
+  c.save();c.beginPath();c.rect(0,top,W,g-top);c.clip();c.fillStyle=mh(C[0],C[3],.55);
+  for(let x=-sk-W*.2;x<W*1.2;x+=gp)pg(c,[[x,top],[x+bw,top],[x+bw+sk,g],[x+sk,g]],mh(C[0],C[3],.55));c.restore();
+  const cs=H*.16*(1+bp*.3),cx=W*.68;gnd(c,W,H,p);pg(c,[[cx,g],[cx+cs*1.25,g],[cx+cs*1.25+sk*.35,H],[cx+sk*.35,H]],mh(p.ink,'#000000',.3));
+  c.fillStyle=C[2];c.fillRect(cx,g-cs,cs,cs);c.fillStyle=mh(C[2],'#000000',.25);c.fillRect(cx+cs,g-cs,cs*.25,cs);
+  grain(c,W,H,.07)}},
+{id:'s06',name:'Serie 06 · Ventanas',desc:'Serie arquitectónica. Una fachada rosa con ventanas hundidas que se abren y cierran; en cada golpe se encienden ventanas distintas.',
+ pal:spal(5,[SP.pink,SP.terra,SP.yel,SP.blue]),txt:{},
+ draw(c,W,H,t,p){const b=BEAT(),bp=b.p,C=p.c,s=stp(t,b,.7),g=GY*H,top=H*.1;sky(c,W,H,p);c.fillStyle=C[0];c.fillRect(0,top,W,g-top);
+  const cols=Math.max(3,Math.round(7/p.scale)),rows=3,ww=W/cols,wh=(g-top)/rows;
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const x=i*ww+ww*.28,y=top+j*wh+wh*.2,w=ww*.44,h=wh*.6*(.5+.5*(.5+.5*Math.sin(t*.6+i*.7+j*1.3))),d=w*.18;
+   const lit=hash(i*7+j*13+s.n*31)<.32,col=lit?mh(C[3],C[2],hash(i+j*3+s.n)):mh(C[0],'#000000',.45);
+   c.fillStyle=mh(C[1],'#000000',.1);c.fillRect(x,y,w,h);c.fillStyle=lit?mh(col,'#ffffff',bp*.55):col;c.fillRect(x+d,y+d*.6,w-d,Math.max(0,h-d*.6))}
+  gnd(c,W,H,p);grain(c,W,H,.07)}},
+{id:'s07',name:'Serie 07 · Arcos',desc:'Serie arquitectónica, tarde. Dos arcadas en paralaje que se cruzan; los arcos de delante crecen en cada golpe.',
+ pal:spal(6,[SP.terra,SP.coral,SP.pink,SP.yel]),txt:{},
+ draw(c,W,H,t,p){const b=BEAT(),bp=b.p,C=p.c,g=GY*H;sky(c,W,H,p);
+  const row=(top,aw,ah,col,inner,off)=>{c.fillStyle=col;c.fillRect(0,top,W,g-top);const per=aw*1.6,k0=Math.floor((-per-off)/per);
+   for(let k=k0;k*per+off<W+per;k++){const x=k*per+off+aw*.3,ya=g-ah;c.fillStyle=inner(k);c.beginPath();c.moveTo(x,g);c.lineTo(x,ya+aw/2);c.arc(x+aw/2,ya+aw/2,aw/2,PI,0);c.lineTo(x+aw,g);c.closePath();c.fill();
+    c.fillStyle=mh(col,'#000000',.25);c.fillRect(x,ya+aw/2,aw*.12,g-ya-aw/2)}};
+  row(H*.2,W*.06,H*.5,mh(C[1],p.bg,.3),k=>mh(C[2],p.bg,.25),-t*W*.015);
+  row(H*.5,W*.1*p.scale,H*(.26+bp*.1),C[0],k=>k%2?C[3]:mh(C[2],'#ffffff',.2),t*W*.03);
+  gnd(c,W,H,p);grain(c,W,H,.07)}},
+{id:'s08',name:'Serie 08 · Muralla',desc:'Serie arquitectónica, atardecer. Una retícula isométrica de volúmenes coral y rosa que cambian de altura por niveles: con música, en cada golpe.',
+ pal:spal(7,[SP.coral,SP.pink,SP.terra,SP.yel]),txt:{},
+ draw(c,W,H,t,p){const b=BEAT(),C=p.c,s=stp(t,b,.5);sky(c,W,H,p);
+  const a=H*.09*p.scale,c3=a*.866,ox=W/2,oy=H*.12,n=Math.ceil(Math.max(W/c3,H/a)/2)+3,lv=[0,0,1,1,2,3];
+  const P=(x,y,z)=>[ox+(x-y)*c3,oy+(x+y)*a*.5-z];
+  for(let d=-n;d<=2*n;d++)for(let gx=-n;gx<=2*n;gx++){const gy=d-gx;if(gy<-n||gy>2*n)continue;const bs=P(gx+.5,gy+.5,0);if(bs[0]<-a*2||bs[0]>W+a*2||bs[1]<-a*2||bs[1]>H+a*5)continue;
+   const id=gx*31+gy*57,h0=lv[Math.floor(hash(id+(s.n-1)*7)*6)],h1=lv[Math.floor(hash(id+s.n*7)*6)],z=a*.9*(h0+(h1-h0)*s.k),x1=gx+1,y1=gy+1;
+   if(z>.5){pg(c,[P(gx,y1,z),P(x1,y1,z),P(x1,y1,0),P(gx,y1,0)],mh(C[0],'#000000',.12));pg(c,[P(x1,gy,z),P(x1,y1,z),P(x1,y1,0),P(x1,gy,0)],C[2])}
+   pg(c,[P(gx,gy,z),P(x1,gy,z),P(x1,y1,z),P(gx,y1,z)],((gx+gy)%3+3)%3?C[1]:C[3])}
+  grain(c,W,H,.07)}},
+{id:'s09',name:'Serie 09 · Reloj de sol',desc:'Serie arquitectónica, anochecer. Una torre sola cuya sombra gira sobre el suelo como un reloj de sol; la torre crece en cada golpe.',
+ pal:spal(8,[SP.white,SP.grey,SP.coral,SP.dark]),txt:{},
+ draw(c,W,H,t,p){const b=BEAT(),bp=b.p,C=p.c,g=H*.6;sky(c,W,H,p);c.fillStyle=p.ink;c.fillRect(0,g,W,H);
+  pg(c,[[W*.55,g-H*.18],[W*1.05,g-H*.3],[W*1.05,g+2],[W*.55,g+2]],C[2]);c.fillStyle=C[3];c.fillRect(W*.62,g-H*.09,W*.04,H*.09);
+  const tx=W*.24,tw=W*.07*p.scale,th=H*(.42+bp*.14)*p.scale,sd=W*.03,a=t*.25,sx=-Math.abs(Math.cos(a))*W*.5-W*.05,sy=(.5+.5*Math.sin(a))*H*.25+H*.04;
+  pg(c,[[tx,g],[tx+tw+sd,g],[tx+tw+sd+sx,g+sy],[tx+sx,g+sy]],mh(p.ink,'#000000',.4));
+  c.fillStyle=C[0];c.fillRect(tx,g-th,tw,th);pg(c,[[tx+tw,g-th],[tx+tw+sd,g-th-sd*.5],[tx+tw+sd,g-sd*.5],[tx+tw,g]],C[1]);
+  grain(c,W,H,.07)}},
+{id:'s10',name:'Serie 10 · Noche',desc:'Serie arquitectónica, noche. La misma línea de volúmenes del principio, ahora en silueta: las ventanas se encienden en cada golpe y la luna late. Enlaza con la 01.',
+ pal:spal(9,['#3a3550','#4a3f5e','#f2c94c','#2a2440']),txt:{},
+ draw(c,W,H,t,p){const b=BEAT(),bp=b.p,C=p.c,s=stp(t,b,.8),g=GY*H,gr=c.createLinearGradient(0,0,0,g);gr.addColorStop(0,mh(p.bg,'#000000',.45));gr.addColorStop(1,mh(p.bg,C[2],.22));c.fillStyle=gr;c.fillRect(0,0,W,H);
+  c.fillStyle=mh(C[2],'#ffffff',.55);circ(c,W*.8,H*.2,H*.06*(1+bp*.25));
+  let x=-W*.02,i=0;
+  while(x<W*1.02){const w=W*(.06+.07*hash(i*5+1))*p.scale,h=H*(.15+.4*hash(i*17+3))*(.9+.1*Math.sin(t*.4+i)),col=i%2?C[0]:C[1],cw=w/4,rh=H*.045;c.fillStyle=col;c.fillRect(x,g-h,w,h);
+   for(let r=0;g-rh*(r+1.6)>g-h;r++)for(let k=0;k<3;k++)if(hash(i*101+k*7+r*13+s.n*17)<.3){c.fillStyle=mh(C[2],'#ffffff',bp*.45);c.fillRect(x+cw*(k+.5)-cw*.2,g-rh*(r+1.6),cw*.4,rh*.45)}
+   x+=w+W*.006;i++}
+  c.fillStyle=p.ink;c.fillRect(0,g,W,H);grain(c,W,H,.08)}}
 ];};

@@ -349,9 +349,12 @@ function estimate(tn){
   $('#bpm').textContent=BT.conf>.12?Math.round(60/BT.period)+' BPM':'– BPM';
   $('#micMsg').textContent=BT.conf>.12?'Siguiendo el ritmo.':'Escuchando… buscando el tempo.';
 }
+window.PP_BEAT={p:0,n:0,on:false};
 function beatRate(now){
-  if(!BT.on||!BT.period||BT.conf<=.12)return 1;
+  const PB=window.PP_BEAT;
+  if(!BT.on||!BT.period||BT.conf<=.12){PB.on=false;PB.p=0;return 1}
   const B=(now/1000-BT.phase-BT.lat/1000)/BT.period,f=B-Math.floor(B),n=Math.floor(B);
+  PB.on=true;PB.n=n;PB.p=Math.exp(-6*f)*Math.min(1,.3+BT.int);
   if(n!==BT.beatN){BT.beatN=n;const d=$('#dot');d.classList.add('on');setTimeout(()=>d.classList.remove('on'),90)}
   return(1-BT.int)+BT.int*(.3+.7*Math.exp(-5*f)/.2);
 }
