@@ -62,7 +62,12 @@ button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible{
 
 <style>
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
-.card{display:block;padding:0;border:2px solid transparent;background:none;text-align:left;min-height:0}
+.card{position:relative;border:2px solid transparent}
+.card .pick{display:block;width:100%;padding:0;border:0;background:none;text-align:left;min-height:0}
+.card .rm{position:absolute;top:6px;right:6px;min-height:36px;padding:0 12px;font-size:14px;background:rgba(17,17,17,.82);color:#fff;border:0}
+.card.off .rm{background:var(--red)}
+.offh{font-size:17px;margin:22px 0 10px;border-top:1px solid var(--ink);padding-top:10px}
+.offh small{font-weight:400;color:var(--mute);font-size:14px;margin-left:8px}
 .card canvas{display:block;width:100%;aspect-ratio:16/9;background:var(--panel)}
 .card span{display:flex;justify-content:space-between;gap:8px;padding:6px 2px 0;font-size:15px}
 .card em{font-style:normal;color:var(--mute);font-weight:500}
@@ -71,8 +76,12 @@ button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible{
 </style>
 <section class="band">
   <div class="row">
-    <div><h2>Animaciones</h2><p>Pins de tu tablero reconstruidos como animaciones en bucle, sin texto. Toca una para verla sola y ajustarla.</p></div>
-    <div class="cards" id="cards"></div>
+    <div><h2>Animaciones</h2><p>Pins de tu tablero reconstruidos como animaciones en bucle, sin texto. Toca una para verla sola y ajustarla. Con Quitar la sacas de la proyección; puedes recuperarla cuando quieras.</p></div>
+    <div>
+      <div class="cards" id="cards"></div>
+      <h3 class="offh" id="offH" hidden>Quitadas<small>No salen en la proyección. Pulsa Recuperar para volver a añadirlas.</small></h3>
+      <div class="cards" id="offCards"></div>
+    </div>
   </div>
 </section>
 
@@ -465,12 +474,16 @@ function tick(now){
 requestAnimationFrame(tick);
 
 /* ---------- animation cards + panel ---------- */
-function thumb(i){const cv=document.querySelector(`#cards [data-i="${i}"] canvas`);if(!cv)return;const[w,h]=fit(cv);if(w&&h){const c=cv.getContext('2d');c.clearRect(0,0,w,h);scene(ANIMS[i],c,w,h,4)}}
+function thumb(i){const cv=document.querySelector(`.card[data-i="${i}"] canvas`);if(!cv)return;const[w,h]=fit(cv);if(w&&h){const c=cv.getContext('2d');c.clearRect(0,0,w,h);scene(ANIMS[i],c,w,h,4)}}
 function cards(){
-  $('#cards').innerHTML=ANIMS.map((a,i)=>`<button class="card${i===sel?' sel':''}${P[a.id].on?'':' off'}" data-i="${i}"><canvas></canvas><span><b>${esc(a.name)}</b><em>${P[a.id].on?'En secuencia':'Fuera'}</em></span></button>`).join('');
+  const card=(a,i)=>`<div class="card${i===sel?' sel':''}${P[a.id].on?'':' off'}" data-i="${i}"><button class="pick"><canvas></canvas><span><b>${esc(a.name)}</b></span></button><button class="rm">${P[a.id].on?'Quitar':'Recuperar'}</button></div>`;
+  $('#cards').innerHTML=ANIMS.map((a,i)=>P[a.id].on?card(a,i):'').join('')||'<div class="empty">Has quitado todas las animaciones. Recupera alguna abajo.</div>';
+  const off=ANIMS.map((a,i)=>P[a.id].on?'':card(a,i)).join('');$('#offCards').innerHTML=off;$('#offH').hidden=!off;
   ANIMS.forEach((a,i)=>thumb(i));
 }
-$('#cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;select(+b.dataset.i)});
+function onCard(e){const b=e.target.closest('.card');if(!b)return;const i=+b.dataset.i;
+  if(e.target.closest('.rm')){const p=P[ANIMS[i].id];p.on=!p.on;saveP();build();cards();if(i===sel)panel();return}select(i)}
+$('#cards').addEventListener('click',onCard);$('#offCards').addEventListener('click',onCard);
 function select(i){
   sel=i;T=0;cards();$('#panelBand').hidden=i<0;$('#seqBtn').hidden=i<0;$('#goOne').hidden=i<0;
   $('#cap').textContent=i<0?'Secuencia completa':'Vista previa: '+ANIMS[i].name;
@@ -483,7 +496,6 @@ function panel(){
   const rng=(k,l,mn,mx,st,f)=>`<label>${l}: <span data-o="${k}">${f(p[k])}</span><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${p[k]}"></label>`;
   const col=(k,l,v)=>`<label><input type="color" data-k="${k}" value="${v}">${l}</label>`;
   $('#panel').innerHTML=`
-   <div class="f"><label class="chk"><input type="checkbox" data-k="on"${p.on?' checked':''}>En la secuencia</label></div>
    ${rng('speed','Velocidad',.2,3,.1,v=>(+v).toFixed(1)+'×')}
    ${rng('scale','Escala de las formas',.5,2,.1,v=>(+v).toFixed(1)+'×')}
    <h3>Color</h3>
